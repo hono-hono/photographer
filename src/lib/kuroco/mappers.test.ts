@@ -149,31 +149,37 @@ describe("mapAchievements", () => {
   });
 });
 
-describe("実績の日付（ymd から年月だけ）", () => {
-  it("ymd を「2025年5月」にし、日は出さない", () => {
-    expect(achievementDate({ ymd: "2025/05/01" })).toBe("2025年5月");
-    expect(achievementDate({ ymd: "2023-12-31" })).toBe("2023年12月");
-    expect(achievementDate({ ymd: "2026/11/01 00:00:00" })).toBe("2026年11月");
+describe("実績の日付（時期欄の日付から年月だけ）", () => {
+  it("日付を「2025年5月」にし、日は出さない", () => {
+    expect(achievementDate({ period: "2025-05-01" })).toBe("2025年5月");
+    expect(achievementDate({ period: "2023-05-01T00:00:00+09:00" })).toBe("2023年5月");
+    expect(achievementDate({ period: "2023/12/31" })).toBe("2023年12月");
   });
 
-  it("時期欄が「現在」なら「現在」。ymd より優先", () => {
-    expect(achievementDate({ ymd: "2026/11/01", period: "現在" })).toBe("現在");
+  it("旧い文字の時期はそのまま。空は空", () => {
+    expect(achievementDate({ period: "2026年10月" })).toBe("2026年10月");
+    expect(achievementDate({ period: "現在" })).toBe("現在");
+    expect(achievementDate({ period: "" })).toBe("");
+    expect(achievementDate({})).toBe("");
   });
 
-  it("ymd が読めないときは時期欄の文字を使う", () => {
-    expect(achievementDate({ period: "2025年5月" })).toBe("2025年5月");
-    expect(achievementDate({ ymd: "", period: "" })).toBe("");
-  });
-
-  it("日付どうしの並び：ymd の新しい順", () => {
+  it("並び：日付の新しい順（受賞・選出）", () => {
+    const row = (id: number, text: string, period: string) => ({
+      topics_id: id,
+      subject: text,
+      group: { key: "awards", label: "受賞・選出" },
+      period,
+    });
     const { groups } = mapAchievements([
-      { topics_id: 1, subject: "古", group: { key: "awards", label: "受賞・選出" }, ymd: "2023/10/01" },
-      { topics_id: 2, subject: "新", group: { key: "awards", label: "受賞・選出" }, ymd: "2026/10/01" },
-      { topics_id: 3, subject: "現", group: { key: "awards", label: "受賞・選出" }, ymd: "2020/01/01", period: "現在" },
+      row(1, "古", "2023-10-01"),
+      row(2, "新", "2026-10-01"),
+      row(3, "文字", "2025年5月"),
+      row(4, "中", "2025-10-01"),
     ]);
     expect(groups[0].items.map((i) => [i.text, i.date])).toEqual([
-      ["現", "現在"],
       ["新", "2026年10月"],
+      ["中", "2025年10月"],
+      ["文字", "2025年5月"],
       ["古", "2023年10月"],
     ]);
   });

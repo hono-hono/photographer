@@ -50,10 +50,8 @@ export type KurocoCategory = {
 
 export type KurocoAchievement = KurocoBase & {
   group?: KurocoSelect;
-  /** 旧・時期のテキスト。いまは「現在」と書いた行だけ使う（日付は ymd） */
+  /** 時期。Kuroco の日付型の項目（2026-12-29 から）。「2025-05-01」の形で返る。サイトには年月だけ出す */
   period?: string;
-  /** 日付（Kuroco 標準）。「2025/05/01」の形。サイトには年月だけ出す */
-  ymd?: string;
 };
 
 export type KurocoProfile = KurocoBase & {

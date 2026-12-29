@@ -204,15 +204,14 @@ export function pickMainVisual(
 }
 
 /**
- * 実績の時期の表示文字列を作る（2026-12-29 から Kuroco の日付 `ymd` を使う）。
- * - 「時期」欄が「現在」なら「現在」（日付では表せないため）
- * - それ以外は ymd（2025/05/01 など）から「2025年5月」。日は出さない
- * - ymd が読めないときは、旧い「時期」欄の文字をそのまま使う
+ * 実績の時期の表示文字列を作る（2026-12-29 から「時期」は Kuroco の日付型の項目）。
+ * - 「2025-05-01」「2025-05-01T00:00:00+09:00」「2025/05/01」→「2025年5月」（日は出さない）
+ * - 旧い文字の時期（「2025年5月」など）はそのまま使う
+ * - 空なら空（年月の欄を空ける）
  */
-export function achievementDate(item: { ymd?: string; period?: unknown }): string {
+export function achievementDate(item: { period?: unknown }): string {
   const period = clean(item.period);
-  if (period === "現在") return period;
-  const m = clean(item.ymd).normalize("NFKC").match(/^(\d{4})[/-](\d{1,2})/);
+  const m = period.normalize("NFKC").match(/^(\d{4})[/-](\d{1,2})(?!\d)/);
   if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12) return `${Number(m[1])}年${Number(m[2])}月`;
   return period;
 }
