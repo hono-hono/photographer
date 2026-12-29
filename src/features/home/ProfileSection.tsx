@@ -5,7 +5,7 @@ import type { AchievementGroup, Profile } from "@/types/content";
 import { AchievementList } from "./AchievementList";
 import styles from "./ProfileSection.module.css";
 
-/** PC は左にポートレート（縦位置）、右に文章。SP は見出し → ポートレート（横長） → 文章 */
+/** PC は左にポートレート（縦位置）、右に文章。SP は見出し → ポートレート（PC と同じ縦位置 2:3） → 文章 */
 export function ProfileSection({ profile, achievements }: { profile: Profile; achievements: AchievementGroup[] }) {
   const { portrait } = profile;
   return (
