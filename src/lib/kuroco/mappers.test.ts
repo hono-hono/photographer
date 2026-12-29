@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   decodeEntities,
   mapAchievements,
+  periodRank,
   mapCategories,
   mapMainVisual,
   mapProfile,
@@ -144,6 +145,49 @@ describe("mapAchievements", () => {
     expect(groups.map((g) => g.key)).toEqual(["awards", "qualifications"]);
     expect(groups[0].items[0]).toEqual({ date: "2025年5月", text: "賞B" });
     expect(groups[1].items[0]).toEqual({ text: "資格A" });
+  });
+});
+
+describe("受賞・選出の並び", () => {
+  const award = (id: number, subject: string, period?: string) => ({
+    topics_id: id,
+    subject,
+    group: { key: "awards", label: "受賞・選出" },
+    ...(period === undefined ? {} : { period }),
+  });
+
+  it("年月の新しい順。時期がない行は最後（登録順）", () => {
+    const { groups } = mapAchievements([
+      award(1, "A", "2023年10月"),
+      award(2, "B"),
+      award(3, "C", "2026年10月"),
+      award(4, "D", "2025年5月"),
+      award(5, "E", ""),
+      award(6, "F", "2025年10月"),
+    ]);
+    expect(groups[0].items.map((i) => i.text)).toEqual(["C", "F", "D", "A", "B", "E"]);
+  });
+
+  it("同じ年月は登録順のまま", () => {
+    const { groups } = mapAchievements([award(1, "A", "2025年5月"), award(2, "B", "2025年5月")]);
+    expect(groups[0].items.map((i) => i.text)).toEqual(["A", "B"]);
+  });
+
+  it("講演・活動と資格は登録順のまま", () => {
+    const { groups } = mapAchievements([
+      { topics_id: 1, subject: "古い", group: { key: "talks", label: "講演・活動" }, period: "2020年1月" },
+      { topics_id: 2, subject: "新しい", group: { key: "talks", label: "講演・活動" }, period: "現在" },
+    ]);
+    expect(groups[0].items.map((i) => i.text)).toEqual(["古い", "新しい"]);
+  });
+
+  it("periodRank: 年月・年だけ・現在・読めない", () => {
+    expect(periodRank("2025年5月")).toBeGreaterThan(periodRank("2024年12月")!);
+    expect(periodRank("2025年")).toBe(2025 * 12 + 12);
+    expect(periodRank("２０２５年５月")).toBe(2025 * 12 + 5);
+    expect(periodRank("現在")).toBeGreaterThan(periodRank("2099年12月")!);
+    expect(periodRank("")).toBeNull();
+    expect(periodRank("未定")).toBeNull();
   });
 });
 
