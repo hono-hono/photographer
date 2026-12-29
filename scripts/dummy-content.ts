@@ -64,8 +64,7 @@ export function loadDummy(): {
     themes: DUMMY_THEMES,
     profile: {
       lead: "そこにいた人の気配や、営まれていた暮らしを想像できる風景に惹かれています。写真を見る人にも、その場所に流れていた時間を感じてもらえたらうれしいです。",
-      history:
-        "2013年に撮影を始めました。派手な絶景よりも、廃線や廃墟、古い建物に残された空気や物語を、静かに記録することを大切にしています。",
+      history: "高校生の時にバイト代を貯めてSONY α6000を購入。\n2021年から本格的に作品撮りを始める。",
       portraitUrl: path.join(DIR, manifest.portrait.file),
       portraitAlt: manifest.portrait.alt,
       version: `dummy|${manifest.portrait.file}`,
