@@ -40,6 +40,8 @@
   font-size: 18px;
   line-height: 2;
   letter-spacing: 0.04em;
+  /* Kuroco で入れた改行をそのまま反映する */
+  white-space: pre-line;
 }
 
 .subheading {
@@ -57,6 +59,7 @@
 .text {
   font-size: 14px;
   line-height: 1.9;
+  white-space: pre-line;
 }
 
 @media (max-width: 1023px) and (min-width: 768px) {
