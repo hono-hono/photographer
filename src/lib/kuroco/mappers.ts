@@ -203,6 +203,25 @@ export function pickMainVisual(
   return { slugs, errors };
 }
 
+/**
+ * 時期の文字列を並べ替え用の数に直す（大きいほど新しい）。
+ * - 「現在」→ いちばん新しい
+ * - 「2025年5月」「2025年」「2025/05」など → 年×12＋月（月がなければ12月扱い）
+ * - 読み取れない・空 → null（並べ替えでは後ろ）
+ */
+export function periodRank(period: string | undefined): number | null {
+  const s = (period ?? "").normalize("NFKC").trim();
+  if (!s) return null;
+  if (s === "現在") return Number.MAX_SAFE_INTEGER;
+  const m = s.match(/(\d{4})\s*(?:年|\/|-|\.)?\s*(?:(\d{1,2})\s*(?:月)?)?/);
+  if (!m) return null;
+  const month = m[2] ? Math.min(Math.max(Number(m[2]), 1), 12) : 12;
+  return Number(m[1]) * 12 + month;
+}
+
+/** 「受賞・選出」は年月の新しい順に並べる。時期が同じ・ない行は登録した順のまま、時期のない行は最後 */
+const SORT_BY_PERIOD_DESC = new Set(["awards"]);
+
 export function mapAchievements(raw: KurocoAchievement[]): { groups: AchievementGroup[]; errors: string[] } {
   const errors: string[] = [];
   const groups: AchievementGroup[] = ACHIEVEMENT_GROUPS.map((g) => ({ key: g.key, label: g.label, items: [] }));
@@ -221,6 +240,14 @@ export function mapAchievements(raw: KurocoAchievement[]): { groups: Achievement
     }
     const date = clean(item.period);
     group.items.push(date ? { date, text } : { text });
+  }
+  for (const g of groups) {
+    if (!SORT_BY_PERIOD_DESC.has(g.key)) continue;
+    // sort は安定なので、同じ時期の行は登録した順が保たれる
+    g.items = g.items
+      .map((it) => ({ it, rank: periodRank(it.date) }))
+      .sort((a, b) => (b.rank ?? -1) - (a.rank ?? -1))
+      .map((x) => x.it);
   }
   return { groups: groups.filter((g) => g.items.length > 0), errors };
 }
