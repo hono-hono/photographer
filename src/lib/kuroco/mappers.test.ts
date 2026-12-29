@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   decodeEntities,
+  achievementDate,
   mapAchievements,
   periodRank,
   mapCategories,
@@ -145,6 +146,36 @@ describe("mapAchievements", () => {
     expect(groups.map((g) => g.key)).toEqual(["awards", "qualifications"]);
     expect(groups[0].items[0]).toEqual({ date: "2025年5月", text: "賞B" });
     expect(groups[1].items[0]).toEqual({ text: "資格A" });
+  });
+});
+
+describe("実績の日付（ymd から年月だけ）", () => {
+  it("ymd を「2025年5月」にし、日は出さない", () => {
+    expect(achievementDate({ ymd: "2025/05/01" })).toBe("2025年5月");
+    expect(achievementDate({ ymd: "2023-12-31" })).toBe("2023年12月");
+    expect(achievementDate({ ymd: "2026/11/01 00:00:00" })).toBe("2026年11月");
+  });
+
+  it("時期欄が「現在」なら「現在」。ymd より優先", () => {
+    expect(achievementDate({ ymd: "2026/11/01", period: "現在" })).toBe("現在");
+  });
+
+  it("ymd が読めないときは時期欄の文字を使う", () => {
+    expect(achievementDate({ period: "2025年5月" })).toBe("2025年5月");
+    expect(achievementDate({ ymd: "", period: "" })).toBe("");
+  });
+
+  it("日付どうしの並び：ymd の新しい順", () => {
+    const { groups } = mapAchievements([
+      { topics_id: 1, subject: "古", group: { key: "awards", label: "受賞・選出" }, ymd: "2023/10/01" },
+      { topics_id: 2, subject: "新", group: { key: "awards", label: "受賞・選出" }, ymd: "2026/10/01" },
+      { topics_id: 3, subject: "現", group: { key: "awards", label: "受賞・選出" }, ymd: "2020/01/01", period: "現在" },
+    ]);
+    expect(groups[0].items.map((i) => [i.text, i.date])).toEqual([
+      ["現", "現在"],
+      ["新", "2026年10月"],
+      ["古", "2023年10月"],
+    ]);
   });
 });
 
