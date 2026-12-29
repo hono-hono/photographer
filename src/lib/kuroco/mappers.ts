@@ -204,6 +204,19 @@ export function pickMainVisual(
 }
 
 /**
+ * 実績の時期の表示文字列を作る（2026-12-29 から「時期」は Kuroco の日付型の項目）。
+ * - 「2025-05-01」「2025-05-01T00:00:00+09:00」「2025/05/01」→「2025年5月」（日は出さない）
+ * - 旧い文字の時期（「2025年5月」など）はそのまま使う
+ * - 空なら空（年月の欄を空ける）
+ */
+export function achievementDate(item: { period?: unknown }): string {
+  const period = clean(item.period);
+  const m = period.normalize("NFKC").match(/^(\d{4})[/-](\d{1,2})(?!\d)/);
+  if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12) return `${Number(m[1])}年${Number(m[2])}月`;
+  return period;
+}
+
+/**
  * 時期の文字列を並べ替え用の数に直す（大きいほど新しい）。
  * - 「現在」→ いちばん新しい
  * - 「2025年5月」「2025年」「2025/05」など → 年×12＋月（月がなければ12月扱い）
@@ -238,7 +251,7 @@ export function mapAchievements(raw: KurocoAchievement[]): { groups: Achievement
       );
       continue;
     }
-    const date = clean(item.period);
+    const date = achievementDate(item);
     group.items.push(date ? { date, text } : { text });
   }
   for (const g of groups) {
