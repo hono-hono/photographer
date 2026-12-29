@@ -19,13 +19,13 @@ export type Work = {
   photo: Photo;
 };
 
-/** トップの Themes（撮り続けている被写体）。Kuroco のタグ */
+/** トップの Themes（得意なテーマ）。Kuroco のタグ */
 export type ThemeTag = {
   /** URL に使う値（Gallery の ?tag=） */
   slug: string;
-  /** 日本語名（例: 廃墟） */
+  /** 日本語名（例: 古い） */
   name: string;
-  /** 英語名（例: Ruins） */
+  /** 英語名（例: Old things） */
   en: string;
 };
 

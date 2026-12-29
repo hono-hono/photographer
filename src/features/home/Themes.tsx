@@ -3,7 +3,7 @@ import type { ThemeTag, Work } from "@/types/content";
 import { TagGroup } from "./TagGroup";
 import styles from "./Themes.module.css";
 
-/** 撮り続けている被写体（Kuroco のタグ「Themes」）。タグごとに新しい作品を4枚 */
+/** 得意なテーマ（Kuroco のタグ「Themes」）。タグごとに新しい作品を4枚 */
 export function Themes({ themes }: { themes: (ThemeTag & { works: Work[] })[] }) {
   if (themes.length === 0) return null;
   return (
@@ -13,7 +13,7 @@ export function Themes({ themes }: { themes: (ThemeTag & { works: Work[] })[] })
           <h2 id="themes" className={styles.heading}>
             Themes
           </h2>
-          <span className={styles.sub}>撮り続けている被写体</span>
+          <span className={styles.sub}>得意なテーマ</span>
         </div>
         <div className={styles.groups}>
           {themes.map((t) => (

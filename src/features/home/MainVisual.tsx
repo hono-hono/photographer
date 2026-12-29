@@ -1,13 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Lightbox } from "@/components/photo/Lightbox";
 import { withBase } from "@/lib/site";
-import type { Work } from "@/types/content";
+import type { Photo, Work } from "@/types/content";
 import styles from "./MainVisual.module.css";
 
 /** 1枚を見せる時間（ミリ秒） */
 const INTERVAL = 6000;
+
+/**
+ * 写真が実際に表示される幅。枠いっぱいに広げて切るため、横長の写真は画面幅より広く表示される。
+ * 枠の高さは MainVisual.module.css の .mv と合わせる（SP: 画面幅の 5/4、PC: 画面の高さ）
+ */
+function coverSizes({ width, height }: Photo): string {
+  const ratio = (width / height).toFixed(3);
+  return `(max-width: 767px) max(100vw, calc(min(125vw, 100vh) * ${ratio})), max(100vw, calc(min(100vh, 1200px) * ${ratio}))`;
+}
 
 /**
  * 画面幅いっぱいの MV（2026-11-19 のデザイン）。
@@ -15,6 +24,7 @@ const INTERVAL = 6000;
  * - 6秒ごとにゆっくり切り替え。点を押すとその写真へ
  * - マウスを乗せている間・キーボードで触っている間・タブが裏にある間・
  *   「動きを減らす」設定のときは自動で切り替えない
+ * - 次の写真は先に読み込み、読み終わってから切り替える（切り替え中に地の色が見えないように）
  * - 写真を押すと拡大表示（前後移動は MV の写真の中だけ）
  */
 export function MainVisual({ works }: { works: Work[] }) {
@@ -23,8 +33,20 @@ export function MainVisual({ works }: { works: Work[] }) {
   const [focused, setFocused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [requested, setRequested] = useState<ReadonlySet<number>>(() => new Set([0]));
+  const imgs = useRef<(HTMLImageElement | null)[]>([]);
   const photos = works.map((w) => w.photo);
   const count = works.length;
+  const next = (current + 1) % count;
+
+  // 1枚目の表示を遅らせないよう、2枚目以降の先読みはページの読み込みが済んでから
+  useEffect(() => {
+    const done = () => setLoaded(true);
+    if (document.readyState === "complete") done();
+    else window.addEventListener("load", done, { once: true });
+    return () => window.removeEventListener("load", done);
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -36,14 +58,29 @@ export function MainVisual({ works }: { works: Work[] }) {
 
   const paused = hovered || focused || reduced || lightbox !== null || count < 2;
 
-  // current を依存に入れて、点を押したときも6秒数え直す
+  // 10枚を一度に読まず、表示中と次の1枚だけを読む（loading="lazy" では、重なった写真が全部読まれるため）
   useEffect(() => {
-    if (paused) return;
-    const t = window.setTimeout(() => {
-      if (!document.hidden) setCurrent((c) => (c + 1) % count);
-    }, INTERVAL);
-    return () => window.clearTimeout(t);
-  }, [paused, current, count]);
+    setRequested((prev) => new Set([...prev, current, ...(loaded ? [next] : [])]));
+  }, [loaded, current, next]);
+
+  useEffect(() => {
+    // current が変わるたびに数え直す（点を押したときも6秒見せる）
+    if (paused || !loaded) return;
+    let cancelled = false;
+    let timer = 0;
+    const advance = async () => {
+      // 読み込みに失敗した写真で止まらないよう、エラーのときも先へ進む
+      await imgs.current[next]?.decode().catch(() => undefined);
+      if (cancelled) return;
+      if (document.hidden) timer = window.setTimeout(advance, INTERVAL);
+      else setCurrent(next);
+    };
+    timer = window.setTimeout(advance, INTERVAL);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [paused, loaded, current, next]);
 
   const onBlur = useCallback((e: React.FocusEvent<HTMLElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
@@ -65,6 +102,7 @@ export function MainVisual({ works }: { works: Work[] }) {
       <div className={styles.slides}>
         {works.map((w, i) => {
           const active = i === current;
+          const load = active || requested.has(i);
           return (
             <button
               key={w.slug}
@@ -78,19 +116,21 @@ export function MainVisual({ works }: { works: Work[] }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- 静的書き出しのため */}
               <img
+                ref={(el) => {
+                  imgs.current[i] = el;
+                }}
                 className={styles.img}
-                src={withBase(w.photo.src)}
+                src={load ? withBase(w.photo.src) : undefined}
                 srcSet={
-                  w.photo.thumb
+                  load && w.photo.thumb
                     ? `${withBase(w.photo.thumb.src)} ${w.photo.thumb.width}w, ${withBase(w.photo.src)} ${w.photo.width}w`
                     : undefined
                 }
-                sizes={w.photo.thumb ? "100vw" : undefined}
+                sizes={w.photo.thumb ? coverSizes(w.photo) : undefined}
                 alt=""
                 width={w.photo.width}
                 height={w.photo.height}
-                // 1枚目はすぐ、2枚目以降は後から読む
-                loading={i === 0 ? "eager" : "lazy"}
+                loading="eager"
                 fetchPriority={i === 0 ? "high" : undefined}
                 decoding="async"
               />

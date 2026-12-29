@@ -2,14 +2,40 @@
   margin-top: var(--section-gap);
 }
 
+/* PC: 左に案内文とメール、右にフォーム。列幅は ProfileSection と同じ */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) minmax(0, 720px);
+  grid-template-areas:
+    "head form"
+    "mail form";
+  grid-template-rows: auto 1fr;
+  column-gap: 80px;
+  align-items: start;
+}
+
+.head {
+  grid-area: head;
+}
+
+.form {
+  grid-area: form;
+}
+
 .intro {
   margin-top: 32px;
   font-size: 14px;
   line-height: 1.9;
 }
 
+/* 折り返すときは読点の後で */
+.intro span {
+  display: inline-block;
+}
+
 /* フォームより目立たせない（補助の文字） */
 .mail {
+  grid-area: mail;
   margin-top: 32px;
   font-size: 13px;
   line-height: 1.8;
@@ -21,7 +47,27 @@
   text-underline-offset: 3px;
 }
 
+@media (max-width: 1023px) and (min-width: 768px) {
+  .layout {
+    column-gap: 48px;
+    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 767px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "form"
+      "mail";
+    grid-template-rows: auto;
+  }
+
+  .form {
+    margin-top: 32px;
+  }
+
   .intro {
     margin-top: 24px;
   }

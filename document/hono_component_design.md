@@ -328,12 +328,12 @@ export type AchievementGroup = { label: string; items: Achievement[] };
 
 | 部品 | 種類 | 役割 |
 |---|---|---|
-| `MainVisual` | クライアント | 画面幅いっぱいの MV。10枚を6秒ごとにフェードで切り替え（点で選べる。ホバー・フォーカス中・タブが裏・動きを減らす設定では止まる）。写真は `cover`（中央基準でトリミング、2026-11-20 から）。押すと `Lightbox` で全体 |
+| `MainVisual` | クライアント | 画面幅いっぱいの MV。10枚を6秒ごとにフェードで切り替え（点で選べる。ホバー・フォーカス中・タブが裏・動きを減らす設定では止まる）。写真は `cover`（中央基準でトリミング、2026-11-20 から）。SP の枠は 4:5。写真は表示中と次の1枚だけを読み、読み終わってから切り替える（2026-12-30 から）。押すと `Lightbox` で全体 |
 | `Themes` / `TagGroup` | サーバー / クライアント | テーマごとに4枚（PC 1行・SP 2枚ずつ）と「すべて見る →」（`/gallery?tag=`）。押すと `Lightbox` |
 | `ProfileSection` / `AchievementList` | サーバー | Profile の配置と実績の行リスト |
 | `GalleryTabs` | クライアント | タブ、絞り込み、URLとの連動。`?tag=` があればテーマでも絞り、「# 名前 ×」で外す |
 | `WorkNav` | クライアント | 作品詳細の「← Gallery」と前後移動 |
-| `ContactSection` / `ContactForm` | サーバー / クライアント | 案内文とフォーム |
+| `ContactSection` / `ContactForm` | サーバー / クライアント | 案内文とフォーム。PC は左に案内文とメール、右にフォーム（2026-12-30 から） |
 
 ### 6.4 ページごとの組み立てとデータの受け渡し
 
@@ -480,7 +480,7 @@ gallery/[slug]/page.tsx       ← getWorks()（generateStaticParams でも使う
 
 - `next.config.ts` は `images.unoptimized: true`（静的書き出しでは Next.js の自動最適化が使えないため）
 - `src/app/sitemap.ts` でトップ・Gallery・全作品の URL を `sitemap.xml` に書き出す（Google Search Console 用）
-- MVの最初の行の写真だけ「優先読み込み」にし、それ以外は画面に近づいてから読み込む
+- MVは1枚目だけ「優先読み込み」にし、2枚目以降は順番が来る1つ前に読み込む。ほかの写真は画面に近づいてから読み込む
 
 > 💡 **補足：Kuroco の画像URLをそのまま表示しない理由**
 > - 閲覧のたびに Kuroco の転送量がかかり、写真中心のサイトでは無料枠を超えやすい

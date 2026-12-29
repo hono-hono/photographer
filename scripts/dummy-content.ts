@@ -17,9 +17,8 @@ type Manifest = {
 const DIR = path.join(process.cwd(), "dummy-photos");
 
 const DUMMY_THEMES: ThemeTag[] = [
-  { slug: "ruins", name: "廃墟", en: "Ruins" },
-  { slug: "daily-life", name: "人の営み", en: "Daily life" },
-  { slug: "abandoned-rails", name: "廃線", en: "Abandoned rails" },
+  { slug: "old-things", name: "古い", en: "Old things" },
+  { slug: "daily-life", name: "日常", en: "Daily life" },
 ];
 
 const DUMMY_CATEGORIES: CategoryDef[] = [
@@ -44,7 +43,7 @@ export function loadDummy(): {
       id: i + 1,
       slug: w.slug,
       category: w.category,
-      // 手元での確認用に、3つのテーマへ順番に振り分ける
+      // 手元での確認用に、テーマへ順番に振り分ける
       tags: [DUMMY_THEMES[i % DUMMY_THEMES.length].slug],
       alt: w.alt,
       imageUrl: path.join(DIR, w.file),

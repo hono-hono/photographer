@@ -1,4 +1,5 @@
-/* 画面幅いっぱい。ヘッダーの下に潜り込ませ、画面の高さいっぱいに出す（SP は最大 700px） */
+/* 画面幅いっぱい。ヘッダーの下に潜り込ませ、画面の高さいっぱいに出す。
+   SP は横長の写真が切れすぎないよう 4:5 の枠にする。高さを変えたら MainVisual.tsx の coverSizes も直す */
 .mv {
   position: relative;
   width: 100%;
@@ -99,8 +100,8 @@
 
 @media (max-width: 767px) {
   .mv {
-    height: min(700px, 100svh);
-    min-height: 420px;
+    height: min(125vw, 100svh);
+    min-height: 0;
   }
 
   .dots {
