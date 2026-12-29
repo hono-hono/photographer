@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   decodeEntities,
+  achievementDate,
   mapAchievements,
   periodRank,
   mapCategories,
@@ -145,6 +146,42 @@ describe("mapAchievements", () => {
     expect(groups.map((g) => g.key)).toEqual(["awards", "qualifications"]);
     expect(groups[0].items[0]).toEqual({ date: "2025年5月", text: "賞B" });
     expect(groups[1].items[0]).toEqual({ text: "資格A" });
+  });
+});
+
+describe("実績の日付（時期欄の日付から年月だけ）", () => {
+  it("日付を「2025年5月」にし、日は出さない", () => {
+    expect(achievementDate({ period: "2025-05-01" })).toBe("2025年5月");
+    expect(achievementDate({ period: "2023-05-01T00:00:00+09:00" })).toBe("2023年5月");
+    expect(achievementDate({ period: "2023/12/31" })).toBe("2023年12月");
+  });
+
+  it("旧い文字の時期はそのまま。空は空", () => {
+    expect(achievementDate({ period: "2026年10月" })).toBe("2026年10月");
+    expect(achievementDate({ period: "現在" })).toBe("現在");
+    expect(achievementDate({ period: "" })).toBe("");
+    expect(achievementDate({})).toBe("");
+  });
+
+  it("並び：日付の新しい順（受賞・選出）", () => {
+    const row = (id: number, text: string, period: string) => ({
+      topics_id: id,
+      subject: text,
+      group: { key: "awards", label: "受賞・選出" },
+      period,
+    });
+    const { groups } = mapAchievements([
+      row(1, "古", "2023-10-01"),
+      row(2, "新", "2026-10-01"),
+      row(3, "文字", "2025年5月"),
+      row(4, "中", "2025-10-01"),
+    ]);
+    expect(groups[0].items.map((i) => [i.text, i.date])).toEqual([
+      ["新", "2026年10月"],
+      ["中", "2025年10月"],
+      ["文字", "2025年5月"],
+      ["古", "2023年10月"],
+    ]);
   });
 });
 
