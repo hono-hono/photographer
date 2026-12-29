@@ -84,11 +84,6 @@
     margin-top: 24px;
   }
 
-  .portraitImg {
-    aspect-ratio: 3 / 2;
-    object-position: center 30%;
-  }
-
   .body {
     padding-top: 32px;
   }
