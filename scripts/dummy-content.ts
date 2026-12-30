@@ -43,6 +43,7 @@ export function loadDummy(): {
       id: i + 1,
       slug: w.slug,
       category: w.category,
+      title: w.alt,
       // 手元での確認用に、テーマへ順番に振り分ける
       tags: [DUMMY_THEMES[i % DUMMY_THEMES.length].slug],
       alt: w.alt,

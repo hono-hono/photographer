@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Lightbox } from "@/components/photo/Lightbox";
 import { withBase } from "@/lib/site";
+import { galleryHref } from "@/lib/works";
 import type { Photo, Work } from "@/types/content";
 import styles from "./MainVisual.module.css";
 
@@ -11,15 +13,15 @@ const INTERVAL = 6000;
 
 /**
  * 写真が実際に表示される幅。枠いっぱいに広げて切るため、横長の写真は画面幅より広く表示される。
- * 枠の高さは MainVisual.module.css の .mv と合わせる（SP: 画面幅の 5/4、PC: 画面の高さ）
+ * 枠の大きさは MainVisual.module.css の .frame と合わせる（SP: 4:5、PC: 画面の高さの 76%）
  */
 function coverSizes({ width, height }: Photo): string {
   const ratio = (width / height).toFixed(3);
-  return `(max-width: 767px) max(100vw, calc(min(125vw, 100vh) * ${ratio})), max(100vw, calc(min(100vh, 1200px) * ${ratio}))`;
+  return `(max-width: 767px) max(92vw, calc(115vw * ${ratio})), max(92vw, calc(min(76vh, 62vw) * ${ratio}))`;
 }
 
 /**
- * 画面幅いっぱいの MV（2026-11-19 のデザイン）。
+ * 左に余白を残し、右端まで写真を出す MV（2026-12-30 のデザイン）。写真の下に作品名と Gallery への入り口。
  * - 写真は枠いっぱいにトリミングして見せる（中央基準。押すと全体を拡大表示）
  * - 6秒ごとにゆっくり切り替え。点を押すとその写真へ
  * - マウスを乗せている間・キーボードで触っている間・タブが裏にある間・
@@ -91,7 +93,6 @@ export function MainVisual({ works }: { works: Work[] }) {
   return (
     <section
       className={styles.mv}
-      data-mv
       aria-roledescription="カルーセル"
       aria-label="代表作"
       onMouseEnter={() => setHovered(true)}
@@ -99,62 +100,71 @@ export function MainVisual({ works }: { works: Work[] }) {
       onFocus={() => setFocused(true)}
       onBlur={onBlur}
     >
-      <div className={styles.slides}>
-        {works.map((w, i) => {
-          const active = i === current;
-          const load = active || requested.has(i);
-          return (
-            <button
-              key={w.slug}
-              type="button"
-              className={styles.slide}
-              data-active={active || undefined}
-              aria-hidden={!active}
-              tabIndex={active ? 0 : -1}
-              aria-label={`${w.photo.alt}を拡大して見る（${i + 1} / ${count}）`}
-              onClick={() => setLightbox(i)}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- 静的書き出しのため */}
-              <img
-                ref={(el) => {
-                  imgs.current[i] = el;
-                }}
-                className={styles.img}
-                src={load ? withBase(w.photo.src) : undefined}
-                srcSet={
-                  load && w.photo.thumb
-                    ? `${withBase(w.photo.thumb.src)} ${w.photo.thumb.width}w, ${withBase(w.photo.src)} ${w.photo.width}w`
-                    : undefined
-                }
-                sizes={w.photo.thumb ? coverSizes(w.photo) : undefined}
-                alt=""
-                width={w.photo.width}
-                height={w.photo.height}
-                loading="eager"
-                fetchPriority={i === 0 ? "high" : undefined}
-                decoding="async"
-              />
-            </button>
-          );
-        })}
+      <div className={styles.frame}>
+        <div className={styles.slides}>
+          {works.map((w, i) => {
+            const active = i === current;
+            const load = active || requested.has(i);
+            return (
+              <button
+                key={w.slug}
+                type="button"
+                className={styles.slide}
+                data-active={active || undefined}
+                aria-hidden={!active}
+                tabIndex={active ? 0 : -1}
+                aria-label={`${w.photo.alt}を拡大して見る（${i + 1} / ${count}）`}
+                onClick={() => setLightbox(i)}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- 静的書き出しのため */}
+                <img
+                  ref={(el) => {
+                    imgs.current[i] = el;
+                  }}
+                  className={styles.img}
+                  src={load ? withBase(w.photo.src) : undefined}
+                  srcSet={
+                    load && w.photo.thumb
+                      ? `${withBase(w.photo.thumb.src)} ${w.photo.thumb.width}w, ${withBase(w.photo.src)} ${w.photo.width}w`
+                      : undefined
+                  }
+                  sizes={w.photo.thumb ? coverSizes(w.photo) : undefined}
+                  alt=""
+                  width={w.photo.width}
+                  height={w.photo.height}
+                  loading="eager"
+                  fetchPriority={i === 0 ? "high" : undefined}
+                  decoding="async"
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        {count > 1 && (
+          <div className={styles.dots}>
+            {works.map((w, i) => (
+              <button
+                key={w.slug}
+                type="button"
+                className={styles.dot}
+                aria-label={`${i + 1}枚目の写真を表示`}
+                aria-current={i === current || undefined}
+                onClick={() => setCurrent(i)}
+              >
+                <span className={styles.bar} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {count > 1 && (
-        <div className={styles.dots}>
-          {works.map((w, i) => (
-            <button
-              key={w.slug}
-              type="button"
-              className={styles.dot}
-              aria-label={`${i + 1}枚目の写真を表示`}
-              aria-current={i === current || undefined}
-              onClick={() => setCurrent(i)}
-            >
-              <span className={styles.bar} />
-            </button>
-          ))}
-        </div>
-      )}
+      <div className={styles.foot}>
+        <p className={styles.title}>{works[current].title}</p>
+        <Link href={galleryHref("all")} className={styles.more}>
+          すべての写真を見る
+        </Link>
+      </div>
 
       <Lightbox photos={photos} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />
     </section>

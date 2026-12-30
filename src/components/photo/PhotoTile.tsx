@@ -9,6 +9,8 @@ type Common = {
   priority?: boolean;
   /** 押したときの動きを伝える読み上げ用の文 */
   label: string;
+  /** 写真が表示される幅。既定は一覧で並べたときの幅 */
+  sizes?: string;
 };
 
 type Props =
@@ -17,7 +19,7 @@ type Props =
 
 /** 1枚分の写真。角丸・ホバー演出なし。押すと作品詳細へ移動、または拡大表示 */
 export function PhotoTile(props: Props) {
-  const { photo, priority, label } = props;
+  const { photo, priority, label, sizes = "(max-width: 767px) 60vw, 40vw" } = props;
   const img = (
     // eslint-disable-next-line @next/next/no-img-element -- 静的書き出しのため Next.js の画像最適化は使わない
     <img
@@ -29,7 +31,7 @@ export function PhotoTile(props: Props) {
           ? `${withBase(photo.thumb.src)} ${photo.thumb.width}w, ${withBase(photo.src)} ${photo.width}w`
           : undefined
       }
-      sizes={photo.thumb ? "(max-width: 767px) 60vw, 40vw" : undefined}
+      sizes={photo.thumb ? sizes : undefined}
       alt={photo.alt}
       width={photo.width}
       height={photo.height}

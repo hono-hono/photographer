@@ -14,6 +14,8 @@ export type Photo = {
 export type Work = {
   slug: string;
   category: Category;
+  /** 作品名。トップの写真の下にだけ出す */
+  title: string;
   /** Themes のタグのスラッグ */
   tags: string[];
   photo: Photo;

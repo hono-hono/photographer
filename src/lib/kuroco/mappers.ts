@@ -6,7 +6,14 @@ import {
   type CategoryDef,
 } from "@/lib/categories";
 import type { AchievementGroup } from "@/types/content";
-import type { KurocoAchievement, KurocoCategory, KurocoMainVisual, KurocoProfile, KurocoTag, KurocoWork } from "./types";
+import type {
+  KurocoAchievement,
+  KurocoCategory,
+  KurocoMainVisual,
+  KurocoProfile,
+  KurocoTag,
+  KurocoWork,
+} from "./types";
 
 /**
  * Kuroco の生データ → サイト用のデータへの変換と検査。
@@ -19,6 +26,7 @@ export type WorkSource = {
   id: number;
   slug: string;
   category: Category;
+  title: string;
   /** Themes のタグのスラッグ */
   tags: string[];
   alt: string;
@@ -94,7 +102,10 @@ export function mapCategories(raw: KurocoCategory[]): {
 }
 
 /** Kuroco のタグ（Themes） → サイトのテーマ。並び順はタグの並び順（大きい順）、同じなら ID 順 */
-export function mapTags(raw: KurocoTag[]): { tags: { id: number; slug: string; name: string; en: string }[]; errors: string[] } {
+export function mapTags(raw: KurocoTag[]): {
+  tags: { id: number; slug: string; name: string; en: string }[];
+  errors: string[];
+} {
   const errors: string[] = [];
   const seen = new Set<string>();
   const weight = (t: KurocoTag) => Number(t.weight ?? t.tag_weight ?? 0) || 0;
@@ -105,8 +116,10 @@ export function mapTags(raw: KurocoTag[]): { tags: { id: number; slug: string; n
     const slug = clean(t.ext_col_02 ?? "");
     const en = clean(t.ext_col_01 ?? "");
     const label = `タグ「${name || t.tag_id}」`;
-    if (!slug) errors.push(`${label}: 項目2（スラッグ）が空です（URL に使うので、英小文字で入れてください。例: ruins）`);
-    else if (!SLUG_PATTERN.test(slug)) errors.push(`${label}: スラッグ「${slug}」は英小文字・数字・ハイフンだけにしてください`);
+    if (!slug)
+      errors.push(`${label}: 項目2（スラッグ）が空です（URL に使うので、英小文字で入れてください。例: ruins）`);
+    else if (!SLUG_PATTERN.test(slug))
+      errors.push(`${label}: スラッグ「${slug}」は英小文字・数字・ハイフンだけにしてください`);
     else if (seen.has(slug)) errors.push(`${label}: スラッグ「${slug}」がほかのタグと重複しています`);
     if (!slug || !SLUG_PATTERN.test(slug) || seen.has(slug)) continue;
     seen.add(slug);
@@ -156,9 +169,8 @@ export function mapWorks(
       id: Number(item.topics_id),
       slug,
       category,
-      tags: (item.tags ?? [])
-        .map((t) => tagSlugById.get(Number(t.tag_id)))
-        .filter((s): s is string => Boolean(s)),
+      title: clean(item.subject),
+      tags: (item.tags ?? []).map((t) => tagSlugById.get(Number(t.tag_id))).filter((s): s is string => Boolean(s)),
       alt,
       imageUrl,
       version: `${imageUrl}|${item.update_ymdhi ?? ""}`,

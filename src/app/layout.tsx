@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 // フォントはサイト自身から配信する（Google への通信なし）。使う太さだけ読み込む
-import "@fontsource/noto-serif-jp/400.css";
-import "@fontsource/noto-sans-jp/400.css";
-import "@fontsource/noto-sans-jp/500.css";
+import "@fontsource/zen-old-mincho/400.css";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
 import { Footer } from "@/components/layout/Footer";
@@ -28,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F7F6",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

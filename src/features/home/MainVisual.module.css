@@ -1,14 +1,37 @@
-/* 画面幅いっぱい。ヘッダーの下に潜り込ませ、画面の高さいっぱいに出す。
-   SP は横長の写真が切れすぎないよう 4:5 の枠にする。高さを変えたら MainVisual.tsx の coverSizes も直す */
+/* 左に余白を残し、写真は右端まで出す */
 .mv {
+  padding-left: calc(var(--margin) * 1.6);
+}
+
+/* SP は横長の写真が切れすぎないよう 4:5 の枠にする。大きさを変えたら MainVisual.tsx の coverSizes も直す */
+.frame {
   position: relative;
-  width: 100%;
-  margin-top: calc(var(--header-h) * -1);
-  height: 100svh;
-  min-height: 480px;
-  max-height: 1200px;
-  background: var(--color-ink-soft);
+  height: min(76svh, 62vw);
+  min-height: 420px;
+  background: var(--color-tile);
   overflow: hidden;
+}
+
+.foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px var(--margin) 0 0;
+}
+
+.title {
+  font-size: 22px;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+}
+
+.more {
+  flex-shrink: 0;
+  padding: 10px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  text-underline-offset: 4px;
 }
 
 .slides {
@@ -99,9 +122,19 @@
 }
 
 @media (max-width: 767px) {
-  .mv {
-    height: min(125vw, 100svh);
+  .frame {
+    height: auto;
     min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+
+  .title {
+    font-size: 17px;
+    letter-spacing: 0.06em;
+  }
+
+  .more {
+    font-size: 14px;
   }
 
   .dots {

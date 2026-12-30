@@ -15,10 +15,9 @@
   padding: 0 8px;
   background: none;
   border: none;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.06em;
-  color: var(--header-fg, var(--color-ink));
-  transition: color 0.4s var(--ease);
+  color: var(--color-ink);
 }
 
 .panel {

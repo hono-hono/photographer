@@ -6,12 +6,12 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--color-ink);
-  color: var(--color-bg);
+  background: var(--color-overlay);
+  color: var(--color-on-overlay);
 }
 
 .dialog::backdrop {
-  background: var(--color-ink);
+  background: var(--color-overlay);
 }
 
 .body {
@@ -36,11 +36,11 @@
   border: none;
   font-size: 13px;
   letter-spacing: 0.08em;
-  color: var(--color-bg);
+  color: var(--color-on-overlay);
 }
 
 .dialog :focus-visible {
-  outline-color: var(--color-bg);
+  outline-color: var(--color-on-overlay);
 }
 
 .viewer {

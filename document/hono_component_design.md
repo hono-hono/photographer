@@ -328,8 +328,9 @@ export type AchievementGroup = { label: string; items: Achievement[] };
 
 | 部品 | 種類 | 役割 |
 |---|---|---|
-| `MainVisual` | クライアント | 画面幅いっぱいの MV。10枚を6秒ごとにフェードで切り替え（点で選べる。ホバー・フォーカス中・タブが裏・動きを減らす設定では止まる）。写真は `cover`（中央基準でトリミング、2026-11-20 から）。SP の枠は 4:5。写真は表示中と次の1枚だけを読み、読み終わってから切り替える（2026-12-30 から）。押すと `Lightbox` で全体 |
-| `Themes` / `TagGroup` | サーバー / クライアント | テーマごとに4枚（PC 1行・SP 2枚ずつ）と「すべて見る →」（`/gallery?tag=`）。押すと `Lightbox` |
+| `MainVisual` | クライアント | 左に余白を残し右端まで出す MV（PC は画面の高さの 76%、SP は 4:5）。10枚を6秒ごとにフェードで切り替え（点で選べる。ホバー・フォーカス中・タブが裏・動きを減らす設定では止まる）。写真の下に作品名と「すべての写真を見る」。押すと `Lightbox` |
+| `Themes` / `TagGroup` | サーバー / クライアント | テーマごとに4枚と「すべて見る」（`/gallery?tag=`）。黒いテーマは1枚目を画面の端まで広げ、残りを下に並べる。白いテーマは大小を互い違いに並べる。押すと `Lightbox` |
+| `ToneSwitcher` | クライアント | 黒いテーマ（`lib/tone.ts` の `DARK_THEMES`）が画面の中ほどにある間、`<html data-tone="dark">` を付ける。色は `tokens.css` |
 | `ProfileSection` / `AchievementList` | サーバー | Profile の配置と実績の行リスト |
 | `GalleryTabs` | クライアント | タブ、絞り込み、URLとの連動。`?tag=` があればテーマでも絞り、「# 名前 ×」で外す |
 | `WorkNav` | クライアント | 作品詳細の「← Gallery」と前後移動 |
@@ -431,7 +432,7 @@ gallery/[slug]/page.tsx       ← getWorks()（generateStaticParams でも使う
 - 下線: トップでは `IntersectionObserver` で今見えているセクションを判定し、ナビの項目に `aria-current="location"` を付けて下線を表示。Gallery・作品詳細では「Gallery」に下線
 - 下線は左から右へ滑らかに伸びる（`transform: scaleX` の変化。仕様の「動きは一方向のみ」）
 - SPメニュー: ボタンに `aria-expanded` と `aria-controls`。項目を選ぶ、Escを押す、のどちらでも閉じる
-- **トップでは MV に重なっている間だけヘッダーを透かす（2026-11-20）。** 文字を白にし、上端だけうっすら暗くして読みやすくする。MV はヘッダーの下に潜り込ませて画面の高さいっぱいに出す。MV を過ぎる・SP でメニューを開くと、いつもの背景色に戻る（`Header` はクライアント部品）
+- ヘッダーは透かさず、ページの背景と同じ色にする（2026-12-30 変更。MV の透かしはやめた）
 
 ### 7.6 お問い合わせ（`ContactForm` → Kuroco フォーム）
 
@@ -502,27 +503,28 @@ Figmaの変数（`hono/Color`、`hono/Space`）と名前を対応させる。
 ```css
 :root {
   /* Color */
-  --color-bg: #F7F7F6;      --color-surface: #FFFFFF;
+  --color-bg: #FFFFFF;      --color-surface: #FFFFFF;
   --color-ink: #1C1C1A;     --color-ink-soft: #4A4A47;
   --color-muted: #8C8C89;   --color-line: #D9D9D6;
   --color-tile: #F1F1EF;
 
   /* Space（基準8px） */
-  --margin: 64px;           --section-gap: 120px;
+  --margin: 64px;           --section-gap: 160px;
   --photo-gap: 8px;         --header-h: 48px;
   --radius-button: 10px;
 
   /* Font */
-  --font-serif: var(--font-noto-serif-jp), serif;
-  --font-sans:  var(--font-noto-sans-jp), sans-serif;
+  --font-serif: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
 }
 @media (max-width: 767px) {
-  :root { --margin: 20px; --section-gap: 72px; --photo-gap: 6px; --header-h: 44px; }
+  :root { --margin: 20px; --section-gap: 96px; --photo-gap: 6px; --header-h: 44px; }
 }
 ```
 
 - 画面幅の切り替えは **768px の1か所だけ**。条件を増やすと確認の手間が増えるため
 - 色や余白の値は、部品のCSSに直接書かず必ず変数を使う
+- 白⇔黒は `:root[data-tone="dark"]` で変数ごと差し替える。色の変数は `@property` で登録し、`:root` の transition だけで動かす。部品側で文字色や背景に transition を付けると、そこだけ遅れて見えるので付けない
+- 拡大表示は `--color-overlay` / `--color-on-overlay` を使い、白黒が変わっても動かさない
 
 ---
 
@@ -567,7 +569,7 @@ Figmaの変数（`hono/Color`、`hono/Space`）と名前を対応させる。
 - フォーカス枠は消さない。無彩色の方針に合わせ、`--color-ink` の2px枠で表示する
 - 作品の代替テキストは任意。空のときは「hono の写真（カテゴリ名）」を入れ、読み上げで何もない画像にならないようにする（ポートレートの代替テキストは必須のまま）
 - 拡大表示・タブ・メニュー・フォームは、キーボードだけで最後まで操作できることを確認する
-- 補助文字 `#8C8C89` は背景 `#F7F7F6` に対してコントラストが約3.1:1で、本文に求められる4.5:1に届かない。**本文や入力欄のラベルには使わず**、著作権表記など小さな補助情報に限る
+- 補助文字 `#8C8C89` は背景 `#FFFFFF` に対してコントラストが約3.4:1で、本文に求められる4.5:1に届かない。**本文や入力欄のラベルには使わず**、著作権表記など小さな補助情報に限る
 
 ---
 

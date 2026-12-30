@@ -61,7 +61,7 @@ describe("mapWorks", () => {
   it("正しい作品を変換する", () => {
     const { works, errors } = mapWorks([work(1)], CATS);
     expect(errors).toEqual([]);
-    expect(works[0]).toMatchObject({ id: 1, slug: "place-01", category: "works", alt: "説明" });
+    expect(works[0]).toMatchObject({ id: 1, slug: "place-01", category: "works", title: "作品1", alt: "説明" });
   });
 
   it("カテゴリ ID をスラッグに変える", () => {

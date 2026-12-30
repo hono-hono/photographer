@@ -1,4 +1,20 @@
+/* 白⇔黒が切り替わる間、前後のテーマが重なって見えないよう上下を広く空ける */
+.section {
+  padding: clamp(96px, 14vw, 200px) 0;
+}
+
+.section + .section {
+  padding-top: 0;
+}
+
+.light:last-child {
+  padding-bottom: 0;
+}
+
 .head {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--margin);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -6,61 +22,113 @@
 }
 
 .heading {
-  font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: clamp(36px, 4.4vw, 60px);
   font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: 0.08em;
-}
-
-.hash {
-  margin-right: 6px;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--color-label);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
 }
 
 .en {
-  margin-left: 12px;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
+  margin-left: 16px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
   color: var(--color-label);
 }
 
 .more {
   flex-shrink: 0;
-  padding: 10px 0 2px;
-  border-bottom: 1px solid var(--color-line);
+  padding: 10px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  text-underline-offset: 4px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-top: clamp(20px, 3vw, 40px);
+}
+
+.photo {
+  grid-column: span 12;
+}
+
+.frame {
+  aspect-ratio: var(--r);
+}
+
+.caption {
+  text-wrap: balance;
+  margin-top: 8px;
   font-size: 13px;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  color: var(--color-ink-soft);
-  text-decoration: none;
-  transition:
-    color 0.3s var(--ease),
-    border-color 0.3s var(--ease);
+  line-height: 1.7;
+  color: var(--color-label);
 }
 
-@media (hover: hover) {
-  .more:hover {
-    color: var(--color-ink);
-    border-color: var(--color-ink);
-  }
+/* 黒いテーマ: 画面の端まで */
+.dark .photos {
+  gap: 12px;
 }
 
-.rows {
-  margin-top: 20px;
+.dark .photo:first-child .frame {
+  aspect-ratio: 16 / 9;
+}
+
+.dark .photo:not(:first-child) {
+  grid-column: span 4;
+}
+
+.dark .photo:not(:first-child) .frame {
+  aspect-ratio: 3 / 2;
+}
+
+.dark .caption {
+  padding: 0 12px;
+}
+
+/* 白いテーマ: 大・小、小・大 */
+.light .photos {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: 0 var(--margin);
+  gap: clamp(28px, 4vw, 56px) clamp(12px, 2vw, 28px);
+  align-items: end;
+}
+
+.light .photo:nth-child(4n + 1),
+.light .photo:nth-child(4n) {
+  grid-column: span 7;
+}
+
+.light .photo:nth-child(4n + 2),
+.light .photo:nth-child(4n + 3) {
+  grid-column: span 5;
 }
 
 @media (max-width: 767px) {
-  .heading {
-    font-size: 18px;
+  .dark .photo:first-child .frame {
+    aspect-ratio: 4 / 3;
   }
 
-  .rows {
-    margin-top: 16px;
+  .dark .photo:not(:first-child) {
+    grid-column: span 6;
+  }
+
+  /* 2枚ずつ並べ、最後に1枚余ったら幅いっぱいに */
+  .dark .photo:last-child:nth-child(even) {
+    grid-column: span 12;
+  }
+
+  /* 1枚ずつ。小さい写真は右に寄せて余白を残す */
+  .light .photo:nth-child(n) {
+    grid-column: span 12;
+  }
+
+  .light .photo:nth-child(4n + 2) {
+    padding-left: 22%;
+  }
+
+  .light .photo:nth-child(4n + 3) {
+    padding-right: 22%;
   }
 }

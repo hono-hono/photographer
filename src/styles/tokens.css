@@ -1,7 +1,40 @@
 /* デザイントークン（設計書 9章）。色・余白の値は部品のCSSに直接書かず、必ずここの変数を使う */
+
+/* 白⇔黒の切り替え（ToneSwitcher）で、背景・文字・線を同じ速さで変えるための登録 */
+@property --color-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --color-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c1c1a;
+}
+@property --color-ink-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4a4a47;
+}
+@property --color-label {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6b6b68;
+}
+@property --color-line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d9d9d6;
+}
+@property --color-tile {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f1f1ef;
+}
+
 :root {
   /* Color */
-  --color-bg: #f7f7f6;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-ink: #1c1c1a;
   --color-ink-soft: #4a4a47;
@@ -13,28 +46,55 @@
   --color-tile-hover: #e8e8e5;
   --color-ink-hover: #33332f;
   --color-photo-dim: #b8b6b0;
+  /* 拡大表示の面と文字。ページの白黒が変わっても動かさない */
+  --color-overlay: #1c1c1a;
+  --color-on-overlay: #f7f7f6;
 
   /* Space（基準8px） */
   --margin: 64px;
-  --section-gap: 120px;
+  --section-gap: 160px;
   --photo-gap: 8px;
   --header-h: 48px;
   --radius-button: 10px;
   --content-max: 1440px;
 
   /* Font */
-  --font-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
-  --font-sans: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --font-serif: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
 
   /* Motion */
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition:
+    --color-bg 0.9s ease,
+    --color-ink 0.9s ease,
+    --color-ink-soft 0.9s ease,
+    --color-label 0.9s ease,
+    --color-line 0.9s ease,
+    --color-tile 0.9s ease;
+}
+
+/* 暗い写真のテーマが画面の中ほどにある間 */
+:root[data-tone="dark"] {
+  --color-bg: #0c0c0d;
+  --color-ink: #f0ede6;
+  --color-ink-soft: #cfcbc2;
+  --color-label: #a9a59c;
+  --color-line: #3a3936;
+  --color-tile: #1c1c1d;
+  --color-tile-hover: #2a2a2b;
+  --color-ink-hover: #d8d4cb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
 }
 
 /* 画面幅の切り替えは 768px の1か所だけ */
 @media (max-width: 767px) {
   :root {
     --margin: 20px;
-    --section-gap: 72px;
+    --section-gap: 96px;
     --photo-gap: 6px;
     --header-h: 44px;
   }

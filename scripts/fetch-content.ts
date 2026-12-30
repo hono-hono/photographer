@@ -127,6 +127,7 @@ async function main() {
   const siteWorks: Work[] = await mapLimit(works, CONCURRENCY, async (w) => ({
     slug: w.slug,
     category: w.category,
+    title: w.title,
     tags: w.tags,
     photo: await toPhoto(`works/${w.slug}`, w.imageUrl, w.version, w.alt),
   }));

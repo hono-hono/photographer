@@ -5,6 +5,7 @@
 }
 
 html {
+  background: var(--color-bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -16,8 +17,8 @@ body {
   flex-direction: column;
   background: var(--color-bg);
   color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: 14px;
+  font-family: var(--font-serif);
+  font-size: 15px;
   line-height: 1.9;
   font-feature-settings: "palt" 0;
   -webkit-font-smoothing: antialiased;

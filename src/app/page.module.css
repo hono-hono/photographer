@@ -1,17 +1,6 @@
-/* MV の下。Profile・Contact・Themes はそれぞれ margin-top: var(--section-gap) で間を取る */
+/* Profile・Contact。黒いテーマは画面の端まで広げるので、Themes はこの外に置く */
 .inner {
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 56px var(--margin) 0;
-}
-
-.more {
-  display: flex;
-  justify-content: center;
-}
-
-@media (max-width: 767px) {
-  .inner {
-    padding-top: 40px;
-  }
+  padding: 0 var(--margin);
 }

@@ -14,7 +14,7 @@
 }
 
 .dark {
-  --viewer-ink: var(--color-bg);
+  --viewer-ink: var(--color-on-overlay);
   --viewer-soft: var(--color-photo-dim);
 }
 
