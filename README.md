@@ -66,7 +66,7 @@ npm -v
 ターミナルで、プロジェクトのフォルダに移動します。
 
 ```bash
-cd "/Users/hono/Documents/プライベート/portfolio_site"
+cd "portfolio_site フォルダの場所"
 ```
 
 次に、必要なライブラリをインストールします（初回のみ、数分かかることがあります）。
