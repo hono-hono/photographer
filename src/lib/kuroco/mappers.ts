@@ -247,6 +247,15 @@ export function periodRank(period: string | undefined): number | null {
 /** 「受賞・選出」は年月の新しい順に並べる。時期が同じ・ない行は登録した順のまま、時期のない行は最後 */
 const SORT_BY_PERIOD_DESC = new Set(["awards"]);
 
+/** http(s) の URL だけを通す（javascript: などは使わせない） */
+function isWebUrl(value: string): boolean {
+  try {
+    return /^https?:\/\//i.test(value) && Boolean(new URL(value).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function mapAchievements(raw: KurocoAchievement[]): { groups: AchievementGroup[]; errors: string[] } {
   const errors: string[] = [];
   const groups: AchievementGroup[] = ACHIEVEMENT_GROUPS.map((g) => ({ key: g.key, label: g.label, items: [] }));
@@ -263,8 +272,13 @@ export function mapAchievements(raw: KurocoAchievement[]): { groups: Achievement
       );
       continue;
     }
+    const url = clean(item.link_url);
+    if (url && !isWebUrl(url)) {
+      errors.push(`実績「${text}」: リンク「${url}」は https:// から始まる URL にしてください`);
+      continue;
+    }
     const date = achievementDate(item);
-    group.items.push(date ? { date, text } : { text });
+    group.items.push({ ...(date && { date }), text, ...(url && { url }) });
   }
   for (const g of groups) {
     if (!SORT_BY_PERIOD_DESC.has(g.key)) continue;

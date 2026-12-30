@@ -30,6 +30,18 @@
   color: var(--color-ink-soft);
 }
 
+.link {
+  color: inherit;
+  text-decoration-color: var(--color-muted);
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 @media (max-width: 767px) {
   .row {
     grid-template-columns: 6.5rem minmax(0, 1fr);

@@ -149,6 +149,24 @@ describe("mapAchievements", () => {
   });
 });
 
+describe("実績のリンク（任意）", () => {
+  const row = (link_url?: string | null) =>
+    mapAchievements([{ topics_id: 1, subject: "賞", group: { key: "awards", label: "受賞・選出" }, link_url }]);
+
+  it("URL があるときだけ付ける。文字参照は戻す", () => {
+    expect(row("https://example.com/?a=1&amp;b=2").groups[0].items[0]).toEqual({
+      text: "賞",
+      url: "https://example.com/?a=1&b=2",
+    });
+    for (const empty of [undefined, null, "", " "]) expect(row(empty).groups[0].items[0]).toEqual({ text: "賞" });
+  });
+
+  it("https:// などで始まらないものは知らせる", () => {
+    for (const bad of ["example.com", "javascript:alert(1)", "https://"])
+      expect(row(bad).errors[0]).toMatch(/リンク.*https/);
+  });
+});
+
 describe("実績の日付（時期欄の日付から年月だけ）", () => {
   it("日付を「2025年5月」にし、日は出さない", () => {
     expect(achievementDate({ period: "2025-05-01" })).toBe("2025年5月");

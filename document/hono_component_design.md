@@ -181,6 +181,7 @@ Kuroco の Admin MCP（claude.ai のコネクタ「Kuroco Admin」）から作�
 | 内容 | 標準項目（タイトル） | `subject` | ○ | 例: 第63回 富士フイルムフォトコンテスト 最終選考通過 |
 | 区分 | 選択（ラジオボタン） | `group` | ○ | 値は `awards`（受賞・選出）/ `talks`（講演・活動）/ `qualifications`（資格） |
 | 時期 | 日付（`ext_type` 8） | `period` | ○ | サイトには年月だけ出す（2025-05-01 →「2025年5月」）。並べ替えにも使う（2026-12-29 から。以前は30字までのテキストで「2025年5月」「現在」と書いていた） |
+| リンク | テキスト（`ext_type` 0、入力制限 URL） | `link_url` | 任意 | 入れた行だけ、内容がリンクになる（新しいタブで開く）。`https://` か `http://` で始まらないとビルドを止める（2026-12-30 追加） |
 
 - 並び順は、「受賞・選出」だけ時期の新しい順に自動で並べる（`mappers.ts` の `achievementDate` が日付を「2025年5月」に直し、`periodRank` が並べ替えの数にする）。「講演・活動」「資格」は Kuroco の表示順（登録順）のまま。標準の日付欄（`ymd`）は使わない
 - 区分の並び（受賞・選出 → 講演・活動 → 資格）は、サイト側で選択肢の順に固定する
@@ -288,7 +289,7 @@ export type Profile = {
   portrait: Photo;
 };
 
-export type Achievement = { date?: string; text: string };
+export type Achievement = { date?: string; text: string; url?: string };
 export type AchievementGroup = { label: string; items: Achievement[] };
 ```
 

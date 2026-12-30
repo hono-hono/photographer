@@ -37,7 +37,8 @@ export type Profile = {
   portrait: Photo;
 };
 
-export type Achievement = { date?: string; text: string };
+/** url があれば、内容をリンクにする */
+export type Achievement = { date?: string; text: string; url?: string };
 export type AchievementGroup = { key: string; label: string; items: Achievement[] };
 
 /** ビルド前のスクリプトが書き出し、ページが読み込むデータ一式 */

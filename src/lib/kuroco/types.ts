@@ -52,6 +52,8 @@ export type KurocoAchievement = KurocoBase & {
   group?: KurocoSelect;
   /** 時期。Kuroco の日付型の項目（2026-12-29 から）。「2025-05-01」の形で返る。サイトには年月だけ出す */
   period?: string;
+  /** リンク先の URL（任意） */
+  link_url?: string | null;
 };
 
 export type KurocoProfile = KurocoBase & {
