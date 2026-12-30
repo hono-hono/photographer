@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseCategoryFilter, type Category } from "./categories";
-import { filterWorks, getNeighbors, workHref } from "./works";
+import { parseCategoryFilter, parseGalleryFilter, tagFilter, type Category } from "./categories";
+import { filterWorks, galleryHref, getNeighbors, tagGalleryHref, workHref } from "./works";
 
 const w = (slug: string, category: Category) => ({ slug, category });
 const works = [w("a", "works"), w("b", "family"), w("c", "works"), w("d", "anniversary"), w("e", "works")];
@@ -42,6 +42,38 @@ describe("parseCategoryFilter", () => {
     expect(parseCategoryFilter("WORKS", cats)).toBe("all");
     expect(parseCategoryFilter("family", cats)).toBe("family");
     expect(parseCategoryFilter("travel", cats)).toBe("all");
+  });
+});
+
+describe("テーマのタブ", () => {
+  const tagged = [
+    { ...w("a", "works"), tags: ["old-things"] },
+    { ...w("b", "works"), tags: [] },
+    { ...w("c", "family"), tags: ["old-things", "daily-life"] },
+  ];
+  const cats = [{ slug: "works", label: "Works" }];
+  const tags = [{ slug: "old-things" }, { slug: "works" }];
+
+  it("テーマで絞り込み、前後もその中だけ", () => {
+    expect(filterWorks(tagged, tagFilter("old-things")).map((x) => x.slug)).toEqual(["a", "c"]);
+    expect(getNeighbors(tagged, "a", tagFilter("old-things")).next?.slug).toBe("c");
+  });
+
+  it("URL から選ぶ。tag を優先し、知らないタグは使わない", () => {
+    expect(parseGalleryFilter("?tag=old-things", cats, tags)).toBe(tagFilter("old-things"));
+    expect(parseGalleryFilter("?category=works&tag=old-things", cats, tags)).toBe(tagFilter("old-things"));
+    expect(parseGalleryFilter("?category=works&tag=unknown", cats, tags)).toBe("works");
+    expect(parseGalleryFilter("", cats, tags)).toBe("all");
+  });
+
+  it("カテゴリと同じスラッグのテーマも混ざらない", () => {
+    expect(parseGalleryFilter("?tag=works", cats, tags)).not.toBe(parseGalleryFilter("?category=works", cats, tags));
+  });
+
+  it("URL を作る", () => {
+    expect(tagGalleryHref("old-things")).toBe("/gallery?tag=old-things");
+    expect(galleryHref("works")).toBe("/gallery?category=works");
+    expect(workHref("a", tagFilter("old-things"))).toBe("/gallery/a?tag=old-things");
   });
 });
 

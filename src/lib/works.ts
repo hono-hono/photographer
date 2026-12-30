@@ -1,14 +1,16 @@
-import type { Category, CategoryFilter } from "./categories";
+import { tagFilter, tagOf, type Category, type CategoryFilter } from "./categories";
 
-type HasCategory = { slug: string; category: Category };
+type HasCategory = { slug: string; category: Category; tags?: string[] };
 
 export function filterWorks<T extends HasCategory>(works: T[], filter: CategoryFilter): T[] {
-  return filter === "all" ? works : works.filter((w) => w.category === filter);
+  if (filter === "all") return works;
+  const tag = tagOf(filter);
+  return works.filter((w) => (tag ? w.tags?.includes(tag) : w.category === filter));
 }
 
 /**
- * 同じカテゴリの中で前後の作品を返す（端では null。ループしない）。
- * 見ている作品がそのカテゴリに入っていなければ All の中で探す。
+ * 同じタブ（カテゴリ・テーマ）の中で前後の作品を返す（端では null。ループしない）。
+ * 見ている作品がそのタブに入っていなければ All の中で探す。
  */
 export function getNeighbors<T extends HasCategory>(
   works: T[],
@@ -31,16 +33,21 @@ export function getNeighbors<T extends HasCategory>(
   };
 }
 
+function filterQuery(filter: CategoryFilter): string {
+  const tag = tagOf(filter);
+  return tag ? `?tag=${tag}` : `?category=${filter}`;
+}
+
 /** 作品詳細のURL（basePath なし。next/link や router に渡す） */
 export function workHref(slug: string, filter: CategoryFilter): string {
-  return `/gallery/${slug}${filter === "all" ? "" : `?category=${filter}`}`;
+  return `/gallery/${slug}${filter === "all" ? "" : filterQuery(filter)}`;
 }
 
 export function galleryHref(filter: CategoryFilter): string {
-  return `/gallery?category=${filter}`;
+  return `/gallery${filterQuery(filter)}`;
 }
 
-/** タグで絞り込んだ Gallery の URL（トップの Themes の「すべて見る」） */
+/** テーマのタブを開いた Gallery の URL（トップの Themes の「すべて見る」） */
 export function tagGalleryHref(tag: string): string {
-  return `/gallery?tag=${tag}`;
+  return galleryHref(tagFilter(tag));
 }

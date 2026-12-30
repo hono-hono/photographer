@@ -332,7 +332,7 @@ export type AchievementGroup = { label: string; items: Achievement[] };
 | `Themes` / `TagGroup` | サーバー / クライアント | テーマごとに4枚と「すべて見る」（`/gallery?tag=`）。黒いテーマは1枚目を画面の端まで広げ、残りを下に並べる。白いテーマは大小を互い違いに並べる。押すと `Lightbox` |
 | `ToneSwitcher` | クライアント | 黒いテーマ（`lib/tone.ts` の `DARK_THEMES`）が画面の中ほどにある間、`<html data-tone="dark">` を付ける。色は `tokens.css` |
 | `ProfileSection` / `AchievementList` | サーバー | Profile の配置と実績の行リスト |
-| `GalleryTabs` | クライアント | タブ、絞り込み、URLとの連動。`?tag=` があればテーマでも絞り、「# 名前 ×」で外す |
+| `GalleryTabs` | クライアント | タブ（All・カテゴリ・テーマ）、絞り込み、URLとの連動。選べるのは1つだけ（2026-12-30 変更。「絞り込み中」の表示はやめた） |
 | `WorkNav` | クライアント | 作品詳細の「← Gallery」と前後移動 |
 | `ContactSection` / `ContactForm` | サーバー / クライアント | 案内文とフォーム。PC は左に案内文とメール、右にフォーム（2026-12-30 から） |
 
@@ -409,7 +409,7 @@ gallery/[slug]/page.tsx       ← getWorks()（generateStaticParams でも使う
 
 **手順**
 1. ビルド時に全作品のデータを `GalleryTabs` に渡す（数百枚程度までなら問題ない量）
-2. ブラウザで URL の `?category=` を読み、選択中のタブを決める。不正な値やクエリなしは `all`
+2. ブラウザで URL の `?category=`・`?tag=` を読み、選択中のタブを決める（両方あれば `tag` を優先）。不正な値やクエリなしは `all`
 3. タブを押したら、表示を即座に絞り込み、URLを `history.replaceState` で書き換える
 
 - ARIA の tablist / tab / tabpanel の役割を付ける。←→キーでタブ間を移動、Home / End で先頭・末尾へ

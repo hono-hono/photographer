@@ -89,7 +89,7 @@
 
 - 下層ページ。カテゴリごとにページ遷移させず、タブで同一ページ内完結
 - タブの上に明朝の見出し「Gallery」を置く(デザイン初版で決定)
-- タブ構成: All / Works / Family / Anniversary。初期表示は All(全作品をまとめたグリッド)
+- タブ構成: All / Works / Family / Anniversary。初期表示は All(全作品をまとめたグリッド)。カテゴリの右に、テーマ(「古い」「日常」など)のタブも並べる(2026-12-30 決定)
 - タブ切り替え: フェード等の演出なし、瞬時にグリッドが絞り込まれる
 - 実装: ARIAのtablist/tabpanelパターン。矢印キーでのタブ間移動に対応
 - URL連動: `/gallery?category=all|works|family|anniversary`。クエリなしアクセスは all 扱い。特定カテゴリを直接リンクで共有可能にする

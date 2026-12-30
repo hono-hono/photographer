@@ -13,7 +13,7 @@
   background: none;
   border: none;
   border-bottom: 1px solid transparent;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.06em;
   color: var(--color-ink-soft);
 }
@@ -50,53 +50,5 @@
 
   .panel {
     margin-top: 24px;
-  }
-}
-
-/* テーマ（タグ）で絞り込んでいるときの表示。押すと絞り込みを外す */
-.tagBar {
-  margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.tagLabel {
-  font-size: 12px;
-  line-height: 1.6;
-  letter-spacing: 0.04em;
-  color: var(--color-label);
-}
-
-.tagChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: var(--color-surface);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  color: var(--color-ink);
-  transition: border-color 0.3s var(--ease);
-}
-
-.tagClear {
-  margin-left: 10px;
-  font-size: 14px;
-  color: var(--color-label);
-}
-
-.tagChip:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) {
-  .tagChip:hover {
-    border-color: var(--color-ink);
   }
 }

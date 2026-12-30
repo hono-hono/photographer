@@ -4,25 +4,35 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { PhotoViewer } from "@/components/photo/PhotoViewer";
-import { parseCategoryFilter, type CategoryDef, type CategoryFilter } from "@/lib/categories";
+import { parseGalleryFilter, type CategoryDef, type CategoryFilter } from "@/lib/categories";
 import { cameFromGallery } from "@/lib/navigation";
 import { withBase } from "@/lib/site";
 import { galleryHref, getNeighbors, workHref } from "@/lib/works";
-import type { Work } from "@/types/content";
+import type { ThemeTag, Work } from "@/types/content";
 import styles from "./WorkDetail.module.css";
 
 /**
  * 作品詳細（設計書 7.4）。写真だけを大きく見せる。
- * - 前後移動は見ているカテゴリの中だけ。履歴は積まずに置き換える（何枚見ても戻る1回で Gallery へ）
+ * - 前後移動は見ているタブ（カテゴリ・テーマ）の中だけ。履歴は積まずに置き換える（何枚見ても戻る1回で Gallery へ）
  * - 「← Gallery」は Gallery から来たならブラウザの戻ると同じ動き（タブとスクロール位置が戻る）
  */
-export function WorkDetail({ work, works, categories }: { work: Work; works: Work[]; categories: CategoryDef[] }) {
+export function WorkDetail({
+  work,
+  works,
+  categories,
+  themes,
+}: {
+  work: Work;
+  works: Work[];
+  categories: CategoryDef[];
+  themes: ThemeTag[];
+}) {
   const router = useRouter();
   const [filter, setFilter] = useState<CategoryFilter>("all");
   const [fromGallery, setFromGallery] = useState(false);
 
   useLayoutEffect(() => {
-    setFilter(parseCategoryFilter(new URLSearchParams(window.location.search).get("category"), categories));
+    setFilter(parseGalleryFilter(window.location.search, categories, themes));
     setFromGallery(cameFromGallery());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 最初の1回だけ URL を読む
   }, []);
